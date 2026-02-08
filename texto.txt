@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pacientes - Psicología Clínica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+    }
+
+    .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+
+    .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .header p {
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .tabs {
+        display: flex;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .tab {
+        flex: 1;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        background: #f8f9fa;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        color: #495057;
+        transition: all 0.3s;
+    }
+
+    .tab:hover {
+        background: #e9ecef;
+    }
+
+    .tab.active {
+        background: white;
+        color: #667eea;
+        border-bottom: 3px solid #667eea;
+    }
+
+    .tab-content {
+        display: none;
+        padding: 30px;
+        animation: fadeIn 0.3s;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .action-bar {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #218838;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    thead {
+        background: #f8f9fa;
+    }
+
+    th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        color: #495057;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #f1f3f5;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-semanal { background: #d4edda; color: #155724; }
+    .badge-quincenal { background: #fff3cd; color: #856404; }
+    .badge-tres-semanas { background: #cce5ff; color: #004085; }
+    .badge-mensual { background: #e2e3e5; color: #383d41; }
+    .badge-otra { background: #f8d7da; color: #721c24; }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        animation: fadeIn 0.3s;
+    }
+
+    .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+        margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+        color: #495057;
+        font-size: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .alert-info {
+        background: #cce5ff;
+        color: #004085;
+        border-left: 4px solid #004085;
+    }
+
+    .alert-warning {
+        background: #fff3cd;
+        color: #856404;
+        border-left: 4px solid #856404;
+    }
+
+    .citas-list {
+        display: grid;
+        gap: 15px;
+    }
+
+    .cita-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+
+    .cita-card h3 {
+        color: #495057;
+        margin-bottom: 10px;
+    }
+
+    .cita-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .cita-info-item {
+        font-size: 14px;
+        color: #6c757d;
+    }
+
+    .cita-info-item strong {
+        color: #495057;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .stat-card h3 {
+        font-size: 14px;
+        opacity: 0.9;
+        margin-bottom: 10px;
+    }
+
+    .stat-card .number {
+        font-size: 36px;
+        font-weight: 700;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .file-input-wrapper input[type=file] {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    input[type="date"] {
+        cursor: pointer;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state svg {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            border-radius: 0;
+        }
+
+        .tabs {
+            flex-direction: column;
+        }
+
+        .action-bar {
+            flex-direction: column;
+        }
+
+        table {
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Gestión de Pacientes</h1>
+            <p>Psicología Clínica - Sistema de Citas</p>
+        </div>
+
+```
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('pacientes')">📋 Pacientes</button>
+        <button class="tab" onclick="switchTab('citas')">📅 Próximas Citas</button>
+        <button class="tab" onclick="switchTab('agenda')">🗓️ Agenda Semanal</button>
+        <button class="tab" onclick="switchTab('estadisticas')">📊 Estadísticas</button>
+    </div>
+
+    <!-- TAB: PACIENTES -->
+    <div id="tab-pacientes" class="tab-content active">
+        <div class="action-bar">
+            <div class="file-input-wrapper">
+                <button class="btn btn-primary">
+                    📂 Importar Excel
+                </button>
+                <input type="file" id="importExcel" accept=".xlsx,.xls,.csv">
+            </div>
+            <button class="btn btn-success" onclick="openModal('addPatient')">➕ Nuevo Paciente</button>
+            <button class="btn btn-secondary" onclick="exportToExcel()">💾 Exportar Excel</button>
+            <div class="search-box">
+                <input type="text" id="searchPatient" placeholder="🔍 Buscar paciente..." onkeyup="filterPatients()">
+            </div>
+        </div>
+
+        <table id="patientsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Teléfono</th>
+                    <th>Coste Sesión</th>
+                    <th>Periodicidad</th>
+                    <th>Próxima Cita</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="patientsTableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TAB: PRÓXIMAS CITAS -->
+    <div id="tab-citas" class="tab-content">
+        <div class="alert alert-info">
+            ℹ️ Pacientes que necesitan ser contactados en las próximas 2 semanas
+        </div>
+        <div id="proximasCitas" class="citas-list">
+        </div>
+    </div>
+
+    <!-- TAB: AGENDA SEMANAL -->
+    <div id="tab-agenda" class="tab-content">
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="previousWeek()">← Semana Anterior</button>
+            <button class="btn btn-primary" onclick="currentWeek()">📅 Semana Actual</button>
+            <button class="btn btn-primary" onclick="nextWeek()">Semana Siguiente →</button>
+        </div>
+        <h2 id="weekTitle" style="margin: 20px 0; color: #495057;"></h2>
+        <div id="agendaSemanal"></div>
+    </div>
+
+    <!-- TAB: ESTADÍSTICAS -->
+    <div id="tab-estadisticas" class="tab-content">
+        <div class="stats" id="estadisticas">
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: AGREGAR/EDITAR PACIENTE -->
+<div id="modal-addPatient" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Nuevo Paciente</h2>
+        </div>
+        <form id="patientForm" onsubmit="savePatient(event)">
+            <input type="hidden" id="patientIndex">
+            
+            <div class="form-group">
+                <label>Nombre *</label>
+                <input type="text" id="patientNombre" required>
+            </div>
+
+            <div class="form-group">
+                <label>Apellido *</label>
+                <input type="text" id="patientApellido" required>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="tel" id="patientTelefono">
+            </div>
+
+            <div class="form-group">
+                <label>Coste Sesión (€)</label>
+                <input type="number" id="patientCoste" step="0.01" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>Periodicidad *</label>
+                <select id="patientPeriodicidad" required>
+                    <option value="semanal">Semanal (1 semana)</option>
+                    <option value="quincenal">Quincenal (2 semanas)</option>
+                    <option value="tres-semanas">Cada 3 semanas</option>
+                    <option value="mensual">Mensual (4 semanas)</option>
+                    <option value="otra">Otra</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Próxima Cita</label>
+                <input type="date" id="patientProximaCita">
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-success">💾 Guardar</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addPatient')">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    // Variables globales
+    let pacientes = [];
+    let currentWeekOffset = 0;
+
+    // Cargar datos al iniciar
+    window.onload = function() {
+        loadData();
+        renderPatients();
+        updateProximasCitas();
+        updateEstadisticas();
+        renderAgendaSemanal();
+    };
+
+    // Gestión de datos (localStorage)
+    function saveData() {
+        localStorage.setItem('pacientes', JSON.stringify(pacientes));
+    }
+
+    function loadData() {
+        const data = localStorage.getItem('pacientes');
+        if (data) {
+            pacientes = JSON.parse(data);
+        }
+    }
+
+    // Generar ID automático
+    function generateID(nombre, apellido) {
+        const inicial1 = nombre.charAt(0).toUpperCase();
+        const inicial2 = apellido.charAt(0).toUpperCase();
+        return inicial1 + inicial2;
+    }
+
+    // Gestión de Tabs
+    function switchTab(tabName) {
+        // Ocultar todos los tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Mostrar tab seleccionado
+        document.getElementById('tab-' + tabName).classList.add('active');
+        event.target.classList.add('active');
+
+        // Actualizar contenido según el tab
+        if (tabName === 'citas') {
+            updateProximasCitas();
+        } else if (tabName === 'estadisticas') {
+            updateEstadisticas();
+        } else if (tabName === 'agenda') {
+            currentWeekOffset = 0;
+            renderAgendaSemanal();
+        }
+    }
+
+    // Gestión de Modales
+    function openModal(modalId) {
+        if (modalId === 'addPatient') {
+            document.getElementById('modalTitle').textContent = 'Nuevo Paciente';
+            document.getElementById('patientForm').reset();
+            document.getElementById('patientIndex').value = '';
+        }
+        document.getElementById('modal-' + modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById('modal-' + modalId).classList.remove('active');
+    }
+
+    // Guardar paciente
+    function savePatient(event) {
+        event.preventDefault();
+
+        const nombre = document.getElementById('patientNombre').value;
+        const apellido = document.getElementById('patientApellido').value;
+        const telefono = document.getElementById('patientTelefono').value;
+        const coste = document.getElementById('patientCoste').value;
+        const periodicidad = document.getElementById('patientPeriodicidad').value;
+        const proximaCita = document.getElementById('patientProximaCita').value;
+        const index = document.getElementById('patientIndex').value;
+
+        const paciente = {
+            id: generateID(nombre, apellido),
+            nombre: nombre,
+            apellido: apellido,
+            telefono: telefono,
+            coste: coste ? parseFloat(coste) : 0,
+            periodicidad: periodicidad,
+            proximaCita: proximaCita,
+            historialCitas: []
+        };
+
+        if (index === '') {
+            // Nuevo paciente
+            pacientes.push(paciente);
+        } else {
+            // Editar paciente existente
+            pacientes[parseInt(index)] = paciente;
+        }
+
+        saveData();
+        renderPatients();
+        updateProximasCitas();
+        updateEstadisticas();
+        closeModal('addPatient');
+    }
+
+    // Renderizar tabla de pacientes
+    function renderPatients() {
+        const tbody = document.getElementById('patientsTableBody');
+        tbody.innerHTML = '';
+
+        if (pacientes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #6c757d;">No hay pacientes registrados. Importa un archivo Excel o añade uno nuevo.</td></tr>';
+            return;
+        }
+
+        pacientes.forEach((paciente, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${paciente.id}</strong></td>
+                <td>${paciente.nombre} ${paciente.apellido}</td>
+                <td>${paciente.telefono || '-'}</td>
+                <td>${paciente.coste ? paciente.coste.toFixed(2) + ' €' : '-'}</td>
+                <td><span class="badge badge-${paciente.periodicidad}">${getPeriodicidadText(paciente.periodicidad)}</span></td>
+                <td>${paciente.proximaCita ? formatDate(paciente.proximaCita) : '-'}</td>
+                <td>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="editPatient(${index})">✏️</button>
+                    <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="deletePatient(${index})">🗑️</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Editar paciente
+    function editPatient(index) {
+        const paciente = pacientes[index];
+        
+        document.getElementById('modalTitle').textContent = 'Editar Paciente';
+        document.getElementById('patientIndex').value = index;
+        document.getElementById('patientNombre').value = paciente.nombre;
+        document.getElementById('patientApellido').value = paciente.apellido;
+        document.getElementById('patientTelefono').value = paciente.telefono || '';
+        document.getElementById('patientCoste').value = paciente.coste || '';
+        document.getElementById('patientPeriodicidad').value = paciente.periodicidad;
+        document.getElementById('patientProximaCita').value = paciente.proximaCita || '';
+
+        openModal('addPatient');
+    }
+
+    // Eliminar paciente
+    function deletePatient(index) {
+        if (confirm('¿Estás seguro de que deseas eliminar este paciente?')) {
+            pacientes.splice(index, 1);
+            saveData();
+            renderPatients();
+            updateProximasCitas();
+            updateEstadisticas();
+        }
+    }
+
+    // Filtrar pacientes
+    function filterPatients() {
+        const search = document.getElementById('searchPatient').value.toLowerCase();
+        const rows = document.querySelectorAll('#patientsTableBody tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(search) ? '' : 'none';
+        });
+    }
+
+    // Actualizar próximas citas
+    function updateProximasCitas() {
+        const container = document.getElementById('proximasCitas');
+        const hoy = new Date();
+        const dosSemanas = new Date(hoy.getTime() + 14 * 24 * 60 * 60 * 1000);
+
+        const proximas = pacientes.filter(p => {
+            if (!p.proximaCita) return false;
+            const fechaCita = new Date(p.proximaCita + 'T00:00:00');
+            return fechaCita >= hoy && fechaCita <= dosSemanas;
+        }).sort((a, b) => new Date(a.proximaCita) - new Date(b.proximaCita));
+
+        if (proximas.length === 0) {
+            container.innerHTML = '<div class="empty-state"><p>No hay citas programadas en las próximas 2 semanas</p></div>';
+            return;
+        }
+
+        container.innerHTML = proximas.map(p => `
+            <div class="cita-card">
+                <h3>${p.nombre} ${p.apellido} (${p.id})</h3>
+                <div class="cita-info">
+                    <div class="cita-info-item">
+                        <strong>📅 Fecha:</strong> ${formatDate(p.proximaCita)}
+                    </div>
+                    <div class="cita-info-item">
+                        <strong>📞 Teléfono:</strong> ${p.telefono || '-'}
+                    </div>
+                    <div class="cita-info-item">
+                        <strong>🔄 Periodicidad:</strong> <span class="badge badge-${p.periodicidad}">${getPeriodicidadText(p.periodicidad)}</span>
+                    </div>
+                    <div class="cita-info-item">
+                        <strong>💰 Coste:</strong> ${p.coste ? p.coste.toFixed(2) + ' €' : '-'}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Actualizar estadísticas
+    function updateEstadisticas() {
+        const container = document.getElementById('estadisticas');
+        
+        const total = pacientes.length;
+        const conCitas = pacientes.filter(p => p.proximaCita).length;
+        const semanal = pacientes.filter(p => p.periodicidad === 'semanal').length;
+        const quincenal = pacientes.filter(p => p.periodicidad === 'quincenal').length;
+
+        const ingresosMensuales = pacientes.reduce((sum, p) => {
+            let sesiones = 0;
+            switch(p.periodicidad) {
+                case 'semanal': sesiones = 4; break;
+                case 'quincenal': sesiones = 2; break;
+                case 'tres-semanas': sesiones = 1.33; break;
+                case 'mensual': sesiones = 1; break;
+            }
+            return sum + (p.coste * sesiones);
+        }, 0);
+
+        container.innerHTML = `
+            <div class="stat-card">
+                <h3>Total Pacientes</h3>
+                <div class="number">${total}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Con Citas Programadas</h3>
+                <div class="number">${conCitas}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pacientes Semanales</h3>
+                <div class="number">${semanal}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Ingresos Estimados/Mes</h3>
+                <div class="number">${ingresosMensuales.toFixed(0)} €</div>
+            </div>
+        `;
+    }
+
+    // Renderizar agenda semanal
+    function renderAgendaSemanal() {
+        const container = document.getElementById('agendaSemanal');
+        const weekTitle = document.getElementById('weekTitle');
+        
+        const hoy = new Date();
+        const inicioSemana = new Date(hoy);
+        inicioSemana.setDate(hoy.getDate() - hoy.getDay() + 1 + (currentWeekOffset * 7)); // Lunes
+        
+        const finSemana = new Date(inicioSemana);
+        finSemana.setDate(inicioSemana.getDate() + 6); // Domingo
+
+        weekTitle.textContent = `Semana del ${formatDate(inicioSemana.toISOString().split('T')[0])} al ${formatDate(finSemana.toISOString().split('T')[0])}`;
+
+        const citasSemana = pacientes.filter(p => {
+            if (!p.proximaCita) return false;
+            const fechaCita = new Date(p.proximaCita + 'T00:00:00');
+            return fechaCita >= inicioSemana && fechaCita <= finSemana;
+        });
+
+        const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        let html = '<div style="display: grid; gap: 20px;">';
+
+        for (let i = 0; i < 7; i++) {
+            const fecha = new Date(inicioSemana);
+            fecha.setDate(inicioSemana.getDate() + i);
+            const fechaStr = fecha.toISOString().split('T')[0];
+            
+            const citasDia = citasSemana.filter(p => p.proximaCita === fechaStr);
+            
+            html += `
+                <div class="cita-card">
+                    <h3>${dias[i]} - ${formatDate(fechaStr)}</h3>
+                    ${citasDia.length === 0 
+                        ? '<p style="color: #6c757d; margin-top: 10px;">Sin citas programadas</p>'
+                        : citasDia.map(p => `
+                            <div style="background: white; padding: 10px; margin-top: 10px; border-radius: 6px;">
+                                <strong>${p.nombre} ${p.apellido}</strong> (${p.id})
+                                <br><small style="color: #6c757d;">📞 ${p.telefono || 'Sin teléfono'}</small>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+        }
+
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function previousWeek() {
+        currentWeekOffset--;
+        renderAgendaSemanal();
+    }
+
+    function currentWeek() {
+        currentWeekOffset = 0;
+        renderAgendaSemanal();
+    }
+
+    function nextWeek() {
+        currentWeekOffset++;
+        renderAgendaSemanal();
+    }
+
+    // Importar Excel
+    document.getElementById('importExcel').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, {type: 'array'});
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+            // Mapear datos del Excel
+            pacientes = jsonData.map(row => {
+                const nombre = row['Nombre'] || row['nombre'] || '';
+                const apellido = row['Apellido'] || row['apellido'] || '';
+                
+                return {
+                    id: row['ID'] || row['id'] || generateID(nombre, apellido),
+                    nombre: nombre,
+                    apellido: apellido,
+                    telefono: row['Teléfono'] || row['telefono'] || row['Telefono'] || '',
+                    coste: parseFloat(row['Coste'] || row['coste'] || 0),
+                    periodicidad: row['Periodicidad'] || row['periodicidad'] || 'quincenal',
+                    proximaCita: row['Próxima Cita'] || row['proximaCita'] || '',
+                    historialCitas: []
+                };
+            });
+
+            saveData();
+            renderPatients();
+            updateProximasCitas();
+            updateEstadisticas();
+            alert('✅ Datos importados correctamente: ' + pacientes.length + ' pacientes');
+        };
+        reader.readAsArrayBuffer(file);
+    });
+
+    // Exportar a Excel
+    function exportToExcel() {
+        if (pacientes.length === 0) {
+            alert('No hay pacientes para exportar');
+            return;
+        }
+
+        const dataToExport = pacientes.map(p => ({
+            'ID': p.id,
+            'Nombre': p.nombre,
+            'Apellido': p.apellido,
+            'Teléfono': p.telefono,
+            'Coste Sesión': p.coste,
+            'Periodicidad': getPeriodicidadText(p.periodicidad),
+            'Próxima Cita': p.proximaCita
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(dataToExport);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Pacientes');
+        
+        const fecha = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `pacientes_${fecha}.xlsx`);
+    }
+
+    // Utilidades
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+        const date = new Date(dateString + 'T00:00:00');
+        return date.toLocaleDateString('es-ES', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric' 
+        });
+    }
+
+    function getPeriodicidadText(periodicidad) {
+        const map = {
+            'semanal': 'Semanal',
+            'quincenal': 'Quincenal',
+            'tres-semanas': 'Cada 3 semanas',
+            'mensual': 'Mensual',
+            'otra': 'Otra'
+        };
+        return map[periodicidad] || periodicidad;
+    }
+</script>
+```
+
+</body>
+</html>
